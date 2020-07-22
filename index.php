@@ -12,15 +12,28 @@
     //$hashKey   = "<removed>";
 
     $vendorId  = "demo";
-    $hashKey   = "demoCHANGED";
-	$liveStatus= 0;
+	// $hashKey   = "demoCHANGED";
+    $hashKey   = "demo";
+	
+	$liveStatus= 1;
 
-	$oid	= substr(uniqid(), 0, 5);//Still not unique enough. Lol
+	// $oid	= substr(uniqid(), 0, 10);//Still not unique enough. Lol
 	$oid = uniqid();
+	// $oid = 112;
+
 	$inv	= $oid;
+	// $inv = 112020102292999;
 
 	
-	$url_host = 'https://payments.ipayafrica.com/v3/ke';
+	// $url_host = 'https://payments.ipayafrica.com/v3/ke';
+	$url_host = 'https://payments.elipa.tg/v1/v3/index.php/togo';
+
+	// $valid_channels = ['mpesa', 'airtel', 'equity', 'bonga', 'creditcard', 'elipa'];
+	$valid_channels = ['tmoney', 'flooz', 'creditcard'];
+
+	foreach($valid_channels as $channel){
+		${$channel} = 1;
+	}
 
 	if(isset($_GET["txncd"]))
 	{
@@ -81,6 +94,7 @@
 	}
 	elseif(isset($_POST['ttl']))
 	{
+		//var_dump($_POST); die();
 		//Data needed by iPay a fair share of it obtained from the user from a form e.g email, number etc...
 
 		$curr	= isset($_POST['curr'])?$_POST['curr']:exit('Currency is required');
@@ -104,19 +118,27 @@
 		                "p2"	=> $p2,
 		                "p3"	=> $p3,
 		                "p4"	=> $p4,
-		                "cbk"	=> "http://" . $_SERVER['SERVER_NAME'] . $_SERVER['REQUEST_URI'],
-		                "lbk" 	=> "http://" . $_SERVER['SERVER_NAME'] . $_SERVER['REQUEST_URI'],
+		                "cbk"	=> "http://localhost/personal_repos/callback-processing-api",
+		                "lbk" 	=> "",
 		                "cst"	=> "1",
-		                "crl"	=> "0",
-		                "autopay" => "0",
-		                "creditcard" => "1",
-		                "tmoney" => "1",
-		                "flooz" => "1"
-		                );
+		                "crl"	=> "2",
+		                "autopay" => "0"
+						);
+						
+		foreach($valid_channels as $channel){
+			$fields[$channel] = isset($_POST[$channel])?$_POST[$channel]:${$channel};
+		}
 		
 		$datastring = $fields['live'].$fields['oid'].$fields['inv'].$fields['ttl'].$fields['tel'].$fields['eml'].$fields['vid'].$fields['curr'].$fields['p1'].$fields['p2'].$fields['p3'].$fields['p4'].$fields['cbk'].$fields['cst'].$fields['crl'];
+
+		echo "datastring: " . $datastring;
+
+
 		
 		$generated_hash = hash_hmac('sha1',$datastring , $hashKey);
+
+
+		echo " hash: " . $generated_hash;
 
 		?>
 		<!--    Generate the form for redirecting to iPay hosted payment page-->
@@ -134,7 +156,7 @@
 			<?php echo "Loading..."; ?>
 		</form>
 		<script>
-			document.getElementById('ipayform').submit();
+			//document.getElementById('ipayform').submit();
 		</script>
 	<?php
 	}
@@ -145,10 +167,15 @@
 		<!--    Generate the form  -->
 		<form method="post" action="index.php">
 			live&nbsp;:<input name="live" type="text" value=<?php echo $liveStatus;?>></br>
+			<?php
+				foreach($valid_channels as $channel){
+					echo $channel.'&nbsp;:<input name="'.$channel.'" type="text" value="'.${$channel}.'"></br>';
+				}
+			?>
 			oid&nbsp;:<input name="oid" type="text" value=<?php echo $oid;?>></br>
 			inv&nbsp;:<input name="inv" type="text" value=<?php echo $inv;?>></br>
-			curr&nbsp;:<input name="curr" type="text" value=<?php echo "KES";?>></br>
-			ttl&nbsp;:<input name="ttl" type="text" value="10"></br>
+			curr&nbsp;:<input name="curr" type="text" value=<?php echo "XOF";?>></br>
+			ttl&nbsp;:<input name="ttl" type="text" value="1"></br>
 			tel&nbsp;:<input name="tel" type="text" value="254700000000"></br>
 			eml&nbsp;:<input name="eml" type="text" value="customer@example.com"></br>
 			p1&nbsp;:<input name="p1" type="text" value=""></br>
