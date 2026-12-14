@@ -142,7 +142,6 @@
 			//document.getElementById('ipayform').submit();
 			$('#myform').submit(function() {
 				alert('test');
-				<?php file_put_contents("post.log", print_r($_POST, true)); ?>
 			    // DO STUFF...
 			    return true; // return false to cancel form action
 			});
